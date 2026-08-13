@@ -48,12 +48,13 @@
 - Next.js
 - React
 - TypeScript
-- Tailwind CSS
-- TanStack Table または同等のテーブルライブラリ
+- Reactのclient component
+- `globals.css` による軽量なスタイリング
+- 標準HTML tableによるWBS編集
 
 ### Backend
 
-- Python 3.12+
+- Python 3.11+
 - FastAPI
 - Pydantic v2
 - Uvicorn
@@ -76,9 +77,9 @@
 ### Test
 
 - pytest
-- pytest-asyncio
-- Vitest
-- Playwright（E2Eは後期MVP）
+- TypeScript compiler check
+- Next.js production build
+- Browser smoke test（ローカルMVP受入時）
 
 ### CI
 
@@ -102,42 +103,46 @@ AI-Native-WBS-Studio/
 │     └─ wbs.md
 │
 ├─ apps/
-│  ├─ web/
-│  │  └─ ... Next.js
-│  └─ api/
-│     └─ ... FastAPI
+│  └─ web/
+│     ├─ app/
+│     │  ├─ page.tsx
+│     │  ├─ layout.tsx
+│     │  └─ globals.css
+│     ├─ package.json
+│     └─ package-lock.json
 │
-├─ packages/
+├─ src/
 │  └─ planlint/
-│     ├─ parser/
-│     ├─ validator/
-│     ├─ analytics/
-│     ├─ diff/
-│     ├─ export/
-│     ├─ ai/
-│     ├─ git/
-│     └─ models/
-│
-├─ cli/
-│  └─ ... CLI entrypoint
+│     ├─ api/
+│     ├─ parser.py
+│     ├─ serializer.py
+│     ├─ validator.py
+│     ├─ analytics.py
+│     ├─ patches.py
+│     ├─ exporter.py
+│     ├─ ai.py
+│     ├─ git_adapter.py
+│     └─ models.py
 │
 ├─ tests/
-│  ├─ unit/
-│  ├─ integration/
-│  └─ fixtures/
+│  ├─ test_parser_validator.py
+│  ├─ test_analytics_patches.py
+│  ├─ test_ai.py
+│  ├─ test_cli.py
+│  └─ test_api.py
 │
 ├─ .github/
 │  └─ workflows/
 │     └─ ci.yml
 │
 ├─ pyproject.toml
-├─ package.json
+├─ requirements.lock
 └─ .env.example
 ```
 
 ### 4.1 モジュール境界
 
-`packages/planlint` はWeb UIやFastAPIに依存しない純粋なCore Libraryとする。
+`src/planlint` のParser、Validator、Analytics、Patch、ExportはWeb UIやFastAPIに依存しないCore Libraryとする。
 
 これにより以下を同一実装で利用できる。
 
@@ -648,7 +653,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -e .
+      - run: pytest
+      - run: ruff check src tests
       - run: planlint lint examples/sample-project/wbs.md
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+        working-directory: apps/web
+      - run: npm run lint
+        working-directory: apps/web
+      - run: npm run build
+        working-directory: apps/web
 ```
 
 AIレビューは外部APIコストや非決定性があるため、初期CIの必須Gateにはしない。
@@ -670,6 +688,9 @@ APIエラー形式を統一する。
 ```
 
 代表Code:
+- `REQUEST_VALIDATION_ERROR`
+- `NOT_FOUND`
+- `INVALID_EXPORT_FORMAT`
 - `WBS_PARSE_ERROR`
 - `WBS_VALIDATION_ERROR`
 - `PROJECT_CONFIG_ERROR`
@@ -792,3 +813,39 @@ AI ProviderはMock Adapterを使い、CIでは外部LLMを必須としない。
 - MVP実装順序が定義されている
 - Lint Ruleの初期セットが定義されている
 - セキュリティ上のAI Data Boundaryが定義されている
+
+---
+
+## 24. 開発ハーネスと反復ループ
+
+プロダクトのAI安全境界と同じく、開発プロセスでも「エージェントの自己申告」ではなく、決定論的な検証と人間の判断を信頼の境界とする。
+
+### 24.1 標準ループ
+
+```text
+課題契約
+  ↓
+現状観測 → 仮説 → 最小変更 → 対象検証
+                              ↓
+                 共通verify → diff確認 → 証跡記録
+                              ↓
+                       Done / Blocked / 次の仮説
+```
+
+- 実行契約は `AGENTS.md`、運用詳細は `docs/development-harness.md` に置く。
+- 複数ループを要する作業は `docs/exec-plans/` に目的、非目標、受入条件、検証結果、ブロッカーを残す。
+- 完了判定は受入条件と検証証拠で行う。失敗が同じ原因で2回続く、要件が曖昧、または破壊的変更が必要な場合は `blocked` として人間にエスカレーションする。
+
+### 24.2 共通検証入口
+
+ローカルとCIの検証コマンドを `scripts/verify.py` に集約する。
+
+```bash
+python scripts/verify.py --scope backend
+python scripts/verify.py --scope web
+python scripts/verify.py --scope all
+```
+
+`backend` はpytest、Ruff、サンプルWBSのlintとsummaryを、`web` は型検査とproduction buildを実行する。`all` はこれらに `git diff --check` を加える。CIは依存関係のインストール後に `--scope all` だけを実行し、`WBS_AI_PROVIDER=mock` を固定する。
+
+実モデルによる評価は、外部送信・コスト・非決定性があるため必須CIには含めない。必要になった時点で、合成fixtureだけを入力にする手動または定期の非書込みジョブとして追加する。

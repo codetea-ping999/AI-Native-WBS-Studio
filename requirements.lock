@@ -1,0 +1,10 @@
+# Direct runtime and development dependencies used by the local MVP.
+fastapi==0.141.1
+uvicorn[standard]==0.52.1
+pydantic==2.13.4
+PyYAML==6.0.3
+openpyxl==3.1.5
+httpx==0.28.1
+pytest==8.4.2
+pytest-cov==6.3.0
+ruff==0.16.2

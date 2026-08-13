@@ -1,0 +1,20 @@
+name: Sample Project
+wbs: wbs.md
+
+phases:
+  - requirement
+  - design
+  - implementation
+  - test
+  - release
+
+statuses:
+  - todo
+  - doing
+  - done
+  - blocked
+
+lint:
+  large_task_threshold: 10
+  require_test_phase: true
+  require_design_phase: true
