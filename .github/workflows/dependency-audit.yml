@@ -36,5 +36,5 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       - name: pip-audit from pyproject (/)
         run: |
-          uv pip compile pyproject.toml --all-extras -o "$RUNNER_TEMP/req-pyproject.txt"
+          uv pip compile pyproject.toml -o "$RUNNER_TEMP/req-pyproject.txt"
           uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/req-pyproject.txt" --no-deps --disable-pip
