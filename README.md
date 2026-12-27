@@ -1,6 +1,14 @@
 # AI-Native WBS Studio
 
-> AIが編集案を作り、人間が承認し、コードが検証するWBS。
+**Plan in Markdown. Validate every change. Accept it yourself.**
+
+![WBS workflow: Markdown source, deterministic checks, proposal review, human acceptance](docs/assets/wbs-workflow.svg)
+
+*Conceptual workflow, not an application screenshot. No project or company data is shown.*
+
+[日本語ガイド](docs/README.ja.md) · [Try the sample](#quick-start) · [Implementation status](#implemented-mvp-surface) · [CI results](https://github.com/codetea-ping999/AI-Native-WBS-Studio/actions/workflows/ci.yml)
+
+**An MVP you can inspect:** edit a Markdown WBS, see lint and effort summaries, review a proposed patch, and decide whether to accept it. The default AI provider is a deterministic mock; connecting a real model is optional.
 
 AI-Native WBS Studio is an AI-assisted, Git-friendly WBS management application.
 
@@ -46,7 +54,7 @@ FastAPI Backend
       wbs.md
 ```
 
-## Planned MVP
+## MVP scope
 
 - Markdown WBS parsing and editing
 - Deterministic WBS Lint
@@ -74,6 +82,16 @@ Current phase: **MVP implementation**
 
 ## Quick start
 
+Requirements: Python **3.11+**, Node.js **22** (the CI version), and npm. Run these commands from a fresh checkout. No model download is required for the default mock workflow.
+
+```bash
+git clone https://github.com/codetea-ping999/AI-Native-WBS-Studio.git
+cd AI-Native-WBS-Studio
+python -m venv .venv
+# macOS/Linux: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+```
+
 ### Backend and CLI
 
 ```bash
@@ -81,7 +99,7 @@ python -m pip install -e ".[dev]"
 planlint lint examples/sample-project/wbs.md
 planlint summary examples/sample-project/wbs.md --json
 planlint review examples/sample-project/wbs.md
-planlint export examples/sample-project/wbs.md --format csv --output /tmp/wbs.csv
+planlint export examples/sample-project/wbs.md --format csv --output wbs-sample.csv
 uvicorn planlint.api.main:app --reload
 ```
 
@@ -101,6 +119,12 @@ npm run dev
 Start the API and Web UI in separate terminals, then open `http://localhost:3000`. Set `NEXT_PUBLIC_API_URL` in `apps/web/.env.local` when the API is not running at `http://127.0.0.1:8000/api/v1`.
 
 The Next.js application is the single Web UI implementation. FastAPI serves the JSON API only. The UI reads and edits `wbs.md`, shows deterministic lint and analytics, runs AI review, previews structured patch impact, and requires explicit Accept/Reject before a proposal changes the file.
+
+## Boundaries before you connect a model
+
+This is an MVP, not a hosted multi-user service. Keep the API on loopback and use sample data first. An external AI endpoint receives task content; choose its provider and data policy deliberately. AI proposals are previewed with dry run and validation and saved only after Accept; direct manual edits use the separate WBS editor.
+
+CSV/XLSX files and dashboards are derived views. Keep `wbs.md` as the source of truth. Git integration exposes repository status, diffs, and recent history; it does not automatically publish changes.
 
 ## Development harness
 

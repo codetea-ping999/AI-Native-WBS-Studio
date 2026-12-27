@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480" role="img" aria-labelledby="title desc"><title id="title">AI-Native WBS Studio workflow</title><desc id="desc">A conceptual diagram of Markdown source, deterministic validation, proposal review and human acceptance. Not a screenshot.</desc>
+<rect width="1200" height="480" rx="22" fill="#102c31"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="48" y="53" fill="#9adbc9" font-size="15" font-weight="700" letter-spacing="3">CODETEA / PLANNING WITH EVIDENCE</text>
+<text x="48" y="116" fill="#f3f8f5" font-size="48" font-weight="700">AI-Native WBS Studio</text>
+<text x="48" y="158" fill="#c7ded8" font-size="24">One source. Visible checks. Your decision.</text>
+<path d="M48 194h1104" stroke="#426160"/>
+<rect x="48" y="222" width="250" height="160" rx="12" fill="#f2f5e9"/>
+<text x="70" y="253" fill="#42665b" font-size="13" font-weight="700">01 / SOURCE OF TRUTH</text>
+<text x="70" y="291" fill="#173e36" font-size="30" font-weight="700">wbs.md</text>
+<path d="M70 315h202m-202 16h202m-202 16h202M130 315v32m66-32v32" stroke="#849f8f"/>
+<path d="M309 302h31m-9-8 9 8-9 8" fill="none" stroke="#9adbc9" stroke-width="3"/>
+<rect x="352" y="222" width="250" height="160" rx="12" fill="#1b4245" stroke="#668980"/>
+<text x="374" y="253" fill="#a3d6c8" font-size="13" font-weight="700">02 / DETERMINISTIC</text>
+<text x="374" y="291" fill="#f1f6ed" font-size="26" font-weight="700">Parse + lint</text>
+<text x="374" y="328" fill="#c7ded8" font-size="19">Effort + impact + diff</text>
+<text x="374" y="357" fill="#c7ded8" font-size="16">Code validates the structure</text>
+<path d="M613 302h31m-9-8 9 8-9 8" fill="none" stroke="#9adbc9" stroke-width="3"/>
+<rect x="656" y="222" width="232" height="160" rx="12" fill="#1b4245" stroke="#668980"/>
+<text x="678" y="253" fill="#a3d6c8" font-size="13" font-weight="700">03 / PROPOSAL</text>
+<text x="678" y="291" fill="#f1f6ed" font-size="26" font-weight="700">Review a patch</text>
+<text x="678" y="328" fill="#c7ded8" font-size="19">Dry run before writing</text>
+<text x="678" y="357" fill="#c7ded8" font-size="16">Mock provider by default</text>
+<path d="M899 302h31m-9-8 9 8-9 8" fill="none" stroke="#9adbc9" stroke-width="3"/>
+<rect x="942" y="222" width="210" height="160" rx="12" fill="#d0e8a2"/>
+<text x="964" y="253" fill="#34532b" font-size="13" font-weight="700">04 / HUMAN</text>
+<text x="964" y="291" fill="#183c29" font-size="28" font-weight="700">Accept</text>
+<text x="964" y="328" fill="#34532b" font-size="19">or reject</text>
+<text x="964" y="357" fill="#34532b" font-size="16">No silent AI writes</text>
+<text x="48" y="438" fill="#b6d4c9" font-size="16">MVP implementation · Markdown + FastAPI + Next.js</text>
+<text x="1152" y="438" text-anchor="end" fill="#b6d4c9" font-size="14">CONCEPT DIAGRAM / NO PROJECT DATA</text>
+</g></svg>
